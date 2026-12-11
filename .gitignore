@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+
+# Build output (upload the .exe to GitHub Releases instead)
+dist/
+
+# Ghostscript binaries: download them separately (see README)
+gs/bin/
+
+# Self-test / generated files
+selftest*.png
+*.log
+
+# OS / editor
+Thumbs.db
+Desktop.ini
+.DS_Store
+.vscode/
+.idea/

@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; frame-src http: https:; style-src 'self' 'unsafe-inline'; script-src 'self'">
+  <title>QRaft</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="window" id="window">
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar">
+    <div class="titlebar drag">
+      <div class="lights no-drag" id="lights">
+        <button class="light close" data-win="close" title="Close"><svg viewBox="0 0 12 12"><path d="M3.5 3.5l5 5M8.5 3.5l-5 5"/></svg></button>
+        <button class="light min" data-win="min" title="Minimize"><svg viewBox="0 0 12 12"><path d="M2.8 6h6.4"/></svg></button>
+        <button class="light max" data-win="max" title="Maximize"><svg viewBox="0 0 12 12"><path class="fill" d="M3.2 3.2h4l-4 4zM8.8 8.8h-4l4-4z"/></svg></button>
+      </div>
+    </div>
+
+    <div class="sidebar-scroll">
+     <div data-tab="qr">
+
+      <section>
+        <h3>Content</h3>
+        <div class="group">
+          <div class="row">
+            <div class="seg wide" data-bind="contentMode">
+              <button data-value="link">Link</button><button data-value="text">Text</button>
+            </div>
+          </div>
+          <div class="row col" data-show="contentMode:link">
+            <input type="text" class="wide-field mono" id="linkInput" data-bind="link" spellcheck="false" placeholder="example.com">
+            <div class="hint" id="linkHint"></div>
+          </div>
+          <div class="row col" data-show="contentMode:text">
+            <div class="fmtbar" id="fmtbar">
+              <button data-fmt="bold" title="Bold (Ctrl+B)"><b>B</b></button>
+              <button data-fmt="italic" title="Italic (Ctrl+I)"><i>I</i></button>
+              <button data-fmt="bolditalic" title="Bold italic"><b><i>BI</i></b></button>
+              <button data-fmt="heading" title="Heading (bold capitals)">H</button>
+              <span class="fmt-sep"></span>
+              <button data-fmt="plain" title="Remove formatting">Clear</button>
+            </div>
+            <textarea id="textInput" data-bind="text" rows="4" spellcheck="false" placeholder="Type any text…"></textarea>
+            <div class="hint" id="textHint"></div>
+          </div>
+          <div class="row col">
+            <div class="cap" id="capRow">
+              <div class="cap-top"><span id="capUsed"></span><span id="capVer"></span></div>
+              <div class="cap-bar"><i id="capBar"></i></div>
+              <div class="cap-note" id="capNote"></div>
+            </div>
+          </div>
+        </div>
+        <p class="foot" id="contentNote"></p>
+      </section>
+
+      <section>
+        <h3>Damage tolerance</h3>
+        <div class="group">
+          <div class="row">
+            <div class="seg wide" data-bind="ecl" id="eclSeg">
+              <button data-value="L">7%</button><button data-value="M">15%</button><button data-value="Q">25%</button><button data-value="H">30%</button>
+            </div>
+          </div>
+        </div>
+        <p class="foot" id="eclNote"></p>
+      </section>
+
+      <section>
+        <h3>Logo</h3>
+        <div class="group">
+          <div class="row"><label>Show logo</label><label class="switch"><input type="checkbox" data-bind="logo.enabled"><span></span></label></div>
+          <div data-show="logo.enabled:true">
+            <div class="row col">
+              <div class="drop" id="logoDrop" tabindex="0">
+                <img id="logoThumb" alt="">
+                <div class="drop-text"><strong>Choose logo</strong><span id="logoSub">or drag an image here</span></div>
+                <button class="x" id="logoRemove" title="Use the built-in logo">×</button>
+              </div>
+            </div>
+            <div class="row">
+              <label>Shape</label>
+              <div class="seg" data-bind="logo.shape">
+                <button data-value="circle">Circle</button><button data-value="square">Square</button><button data-value="rounded">Rounded</button>
+              </div>
+            </div>
+            <div class="row"><label>Size</label><input type="range" data-bind="logo.size" min="0.10" max="0.26" step="0.01"><output></output></div>
+          </div>
+        </div>
+        <p class="foot">The logo covers part of the code, so damage tolerance is locked to 30% while it is shown.</p>
+      </section>
+
+      <section>
+        <h3>Modules</h3>
+        <div class="group">
+          <div class="row">
+            <label>Shape</label>
+            <div class="seg" data-bind="shape">
+              <button data-value="square">Square</button><button data-value="rounded">Rounded</button><button data-value="dot">Dot</button>
+            </div>
+          </div>
+          <div class="row"><label>Module size</label><input type="range" data-bind="moduleScale" min="0.5" max="1" step="0.01"><output></output></div>
+          <div class="row"><label>Quiet zone</label><input type="range" data-bind="margin" min="1" max="6" step="1"><output></output></div>
+          <div class="row"><label>Solid corners</label><label class="switch"><input type="checkbox" data-bind="solidFinders"><span></span></label></div>
+          <div class="row"><label>Dark color</label><input type="color" data-bind="darkColor"></div>
+          <div class="row"><label>Light color</label><input type="color" data-bind="lightColor"></div>
+        </div>
+      </section>
+
+      <section>
+        <h3>Export</h3>
+        <div class="group">
+          <div class="row">
+            <label>PNG width</label>
+            <div class="seg" data-bind="pngSize">
+              <button data-value="1000">1000</button><button data-value="2000">2000</button><button data-value="4000">4000</button>
+            </div>
+          </div>
+        </div>
+        <p class="foot">SVG stays sharp at any size.</p>
+      </section>
+
+      <button class="link" id="resetBtn">Reset to defaults</button>
+     </div>
+
+     <!-- ---------- PDF sidebar ---------- -->
+     <div data-tab="pdf">
+      <section>
+        <h3>Goal</h3>
+        <div class="group">
+          <div class="row">
+            <div class="seg wide" data-bind="pdf.target">
+              <button data-value="0">Pick a level</button><button data-value="5">Under 5 MB</button><button data-value="20">Under 20 MB</button>
+            </div>
+          </div>
+        </div>
+        <p class="foot" id="targetNote"></p>
+      </section>
+
+      <section data-show="pdf.target:0">
+        <h3>Compression</h3>
+        <div class="group">
+          <div class="row">
+            <div class="seg wide" data-bind="pdf.preset">
+              <button data-value="printer">Basic</button><button data-value="ebook">Moderate</button><button data-value="screen">Strong</button><button data-value="custom">Custom</button>
+            </div>
+          </div>
+          <div class="row"><label>Resolution</label><input type="range" data-bind="pdf.dpi" min="50" max="300" step="10"><output class="wide-out"></output></div>
+          <div class="row"><label>Quality</label><input type="range" data-bind="pdf.quality" min="20" max="95" step="1"><output></output></div>
+        </div>
+        <p class="foot" id="presetNote"></p>
+      </section>
+
+      <section>
+        <h3>Mode</h3>
+        <div class="group">
+          <div class="row">
+            <div class="seg wide" data-bind="pdf.mode">
+              <button data-value="standard">Standard</button><button data-value="raster">Re-render</button>
+            </div>
+          </div>
+        </div>
+        <p class="foot" id="modeNote"></p>
+      </section>
+
+      <section>
+        <h3>Options</h3>
+        <div class="group">
+          <div class="row"><label>Grayscale</label><label class="switch"><input type="checkbox" data-bind="pdf.grayscale"><span></span></label></div>
+          <div class="row"><label>Remove metadata</label><label class="switch"><input type="checkbox" data-bind="pdf.stripMeta"><span></span></label></div>
+        </div>
+      </section>
+
+      <section>
+        <h3>Save to</h3>
+        <div class="group">
+          <div class="row">
+            <div class="seg wide" id="outMode">
+              <button data-value="same">Same folder</button><button data-value="custom">Other folder…</button>
+            </div>
+          </div>
+          <div class="row" id="outDirRow"><span class="path" id="outDirText"></span><button class="btn small" id="outDirBtn">Change</button></div>
+        </div>
+        <p class="foot">Saved as <em>name-compressed.pdf</em>. The original file is never overwritten.</p>
+      </section>
+     </div>
+
+      <section class="appearance">
+        <h3>Appearance</h3>
+        <div class="group">
+          <div class="row">
+            <div class="seg wide" data-bind="theme">
+              <button data-value="system">System</button><button data-value="light">Light</button><button data-value="dark">Dark</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <main class="main">
+    <header class="toolbar drag">
+      <div class="title">
+        <h1>QRaft</h1>
+        <span id="subtitle">QR generator</span>
+      </div>
+      <div class="seg tabs no-drag" id="tabs">
+        <button data-value="qr">QR Code</button><button data-value="pdf">Compress PDF</button>
+      </div>
+      <div class="status" id="status" data-tab="qr"><i></i><span>Checking…</span></div>
+      <div class="status" id="pdfStatus" data-tab="pdf"><i></i><span>Ready</span></div>
+      <div class="actions no-drag" data-tab="pdf">
+        <button class="btn" id="pdfClearBtn" title="Clear the list">Clear</button>
+        <button class="btn" id="pdfAddBtn" title="Add PDFs (Ctrl+O)">
+          <svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg>Add PDF</button>
+        <button class="btn primary" id="pdfRunBtn">
+          <svg viewBox="0 0 16 16"><path d="M5 3.5v9l7-4.5z"/></svg><span>Compress</span></button>
+      </div>
+      <div class="actions no-drag" data-tab="qr">
+        <button class="btn" id="copyBtn" title="Copy PNG to clipboard (Ctrl+C)">
+          <svg viewBox="0 0 16 16"><rect x="5" y="5" width="8.5" height="8.5" rx="2"/><path d="M3 10.5V4a1.5 1.5 0 0 1 1.5-1.5H10.5"/></svg>Copy</button>
+        <button class="btn" id="svgBtn" title="Export SVG (Ctrl+Shift+S)">
+          <svg viewBox="0 0 16 16"><path d="M8 2.5v8M4.8 7.5 8 10.7l3.2-3.2M3 13.5h10"/></svg>SVG</button>
+        <button class="btn primary" id="pngBtn" title="Export PNG (Ctrl+S)">
+          <svg viewBox="0 0 16 16"><path d="M8 2.5v8M4.8 7.5 8 10.7l3.2-3.2M3 13.5h10"/></svg>Export PNG</button>
+        <button class="icon-btn panel-toggle" id="panelBtn" title="Show or hide the side panel (Ctrl+.)">
+          <svg viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="10" rx="2"/><path d="M10 3v10"/></svg></button>
+      </div>
+    </header>
+
+    <div class="body">
+      <div class="center">
+        <div class="stage" id="stage" data-tab="qr">
+          <div class="preview" id="preview"></div>
+          <div class="empty" id="empty">Type a link or text in the sidebar to make a QR code.</div>
+          <div class="dropveil"><div>Drop the image to scan it</div></div>
+        </div>
+
+        <div class="pdfstage" id="pdfStage" data-tab="pdf">
+          <div class="pdf-empty" id="pdfEmpty">
+            <svg viewBox="0 0 64 64" class="doc"><path d="M16 6h22l12 12v38a2 2 0 0 1-2 2H16a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/><path d="M38 6v12h12"/><text x="32" y="46" text-anchor="middle">PDF</text></svg>
+            <strong>Drop PDF files here</strong>
+            <span>or</span>
+            <button class="btn primary" id="pdfPickBtn">Choose PDF…</button>
+            <p>Processed on this computer. Nothing is uploaded.</p>
+          </div>
+          <div class="pdf-list" id="pdfList"></div>
+          <div class="dropveil"><div>Drop the PDFs here</div></div>
+        </div>
+      </div>
+
+      <!-- ---------- right panel ---------- -->
+      <aside class="inspector" id="inspector" data-tab="qr">
+        <div class="insp-head">
+          <div class="seg wide" id="panelTabs">
+            <button data-value="preview">Preview</button><button data-value="scan">Scan</button>
+          </div>
+        </div>
+
+        <div class="insp-body" id="panelPreview">
+          <h4 id="selfHead">When scanned</h4>
+          <div id="selfResult"></div>
+        </div>
+
+        <div class="insp-body" id="panelScan">
+          <div class="drop scan-drop" id="scanDrop" tabindex="0">
+            <svg viewBox="0 0 24 24" class="scan-ico"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16M4 12h16"/></svg>
+            <div class="drop-text"><strong>Paste a screenshot (Ctrl+V)</strong><span>or drop / open an image</span></div>
+          </div>
+          <div class="scan-actions">
+            <button class="btn small" id="scanPasteBtn">Paste</button>
+            <button class="btn small" id="scanOpenBtn">Open image…</button>
+          </div>
+          <div class="scan-tools" id="scanTools"></div>
+          <div id="scanResult"></div>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="statusbar">
+      <span id="info" data-tab="qr">—</span>
+      <span data-tab="qr">Press Ctrl+V to scan a QR screenshot</span>
+      <span id="pdfInfo" data-tab="pdf">—</span>
+      <span data-tab="pdf">Ghostscript 10.08</span>
+    </footer>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+<input type="file" id="logoInput" accept="image/*" hidden>
+<input type="file" id="scanInput" accept="image/*" hidden>
+
+<script src="vendor/qrcode.js"></script>
+<script src="vendor/jsQR.js"></script>
+<script src="qr-render.js"></script>
+<script src="unifmt.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

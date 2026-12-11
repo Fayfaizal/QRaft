@@ -1,0 +1,36 @@
+{
+  "name": "qraft",
+  "productName": "QRaft",
+  "version": "1.3.0",
+  "description": "QR code generator with logo, QR scanner, and PDF compressor",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "vendor": "node scripts/vendor.js",
+    "icon": "electron scripts/make-icon.js",
+    "selftest": "electron . --selftest=selftest.png",
+    "dist": "electron-builder --win"
+  },
+  "keywords": [],
+  "author": "Fayfaizal",
+  "license": "MIT",
+  "type": "commonjs",
+  "devDependencies": {
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0",
+    "jsqr": "^1.4.0",
+    "qrcode-generator": "^2.0.4"
+  },
+  "build": {
+    "appId": "app.qraft.desktop",
+    "productName": "QRaft",
+    "directories": { "output": "dist" },
+    "files": ["main.js", "preload.js", "pdf-compress.js", "link-preview.js", "src/**/*", "build/icon.png", "package.json"],
+    "extraResources": [{ "from": "gs", "to": "gs" }],
+    "win": {
+      "target": ["portable"],
+      "icon": "build/icon.png"
+    },
+    "portable": { "artifactName": "QRaft-Portable-${version}.${ext}" }
+  }
+}

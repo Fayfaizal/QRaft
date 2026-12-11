@@ -1,0 +1,11 @@
+Ghostscript 10.08.0 (gswin64c.exe, gsdll64.dll)
+Copyright (C) Artifex Software, Inc.
+
+Ghostscript dilisensikan di bawah GNU Affero General Public License v3 (AGPLv3).
+Teks lisensi: https://www.gnu.org/licenses/agpl-3.0.html
+Kode sumber Ghostscript: https://github.com/ArtifexSoftware/ghostpdl
+Rilis biner yang dipakai: https://github.com/ArtifexSoftware/ghostpdl-downloads/releases/tag/gs10080
+
+Catatan: bebas dipakai untuk keperluan pribadi. Jika QRaft dibagikan ke pihak lain,
+kode sumber QRaft dan Ghostscript harus ikut disediakan sesuai AGPLv3,
+atau gunakan lisensi komersial dari Artifex.
