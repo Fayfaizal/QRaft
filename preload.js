@@ -1,6 +1,7 @@
 const { contextBridge, ipcRenderer, webUtils } = require('electron');
 
 contextBridge.exposeInMainWorld('api', {
+  platform: process.platform,
   appVersion: () => ipcRenderer.invoke('app:version'),
   loadSettings: () => ipcRenderer.invoke('settings:load'),
   saveSettings: (obj) => ipcRenderer.invoke('settings:save', obj),

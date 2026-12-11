@@ -1,0 +1,70 @@
+# Builds QRaft for Windows, macOS and Linux.
+# - Push a tag like v1.4.0: builds all three and attaches the files to a GitHub Release (as a draft, so you can review it first).
+# - Run it by hand from the Actions tab: builds all three and keeps the files as workflow artifacts only.
+name: Build & release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: --win
+            files: dist/*.exe
+          - os: macos-latest
+            target: --mac
+            files: dist/*.dmg
+          - os: ubuntu-latest
+            target: --linux
+            files: |
+              dist/*.AppImage
+              dist/*.deb
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run vendor
+
+      # Windows build bundles Ghostscript (the binaries are not stored in the repo)
+      - name: Download Ghostscript (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Invoke-WebRequest https://github.com/ArtifexSoftware/ghostpdl-downloads/releases/download/gs10080/gs10080w64.exe -OutFile gs-setup.exe
+          7z x gs-setup.exe -ogs-extract bin/gswin64c.exe bin/gsdll64.dll -y
+          New-Item -ItemType Directory -Force gs/bin | Out-Null
+          Copy-Item gs-extract/bin/gswin64c.exe, gs-extract/bin/gsdll64.dll gs/bin/
+          Get-ChildItem gs/bin
+
+      - name: Build
+        run: npx electron-builder ${{ matrix.target }} --publish never
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: QRaft-${{ runner.os }}
+          path: ${{ matrix.files }}
+          if-no-files-found: error
+
+      - name: Attach to release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          draft: true
+          files: ${{ matrix.files }}

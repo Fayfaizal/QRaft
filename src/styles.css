@@ -58,7 +58,7 @@ body {
   user-select: none;
   -webkit-font-smoothing: antialiased;
 }
-body.no-mica .sidebar { background: var(--sidebar-solid); }
+body.no-mica .sidebar, body.platform-linux .sidebar { background: var(--sidebar-solid); }
 button, input, textarea { font: inherit; color: inherit; }
 .drag { -webkit-app-region: drag; }
 .no-drag, .no-drag * { -webkit-app-region: no-drag; }
@@ -73,6 +73,7 @@ button, input, textarea { font: inherit; color: inherit; }
 }
 .titlebar { flex: none; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 14px 15px 16px; }
 .tagline { font-size: 11px; line-height: 1.45; color: var(--text-2); }
+body.platform-darwin .titlebar { padding-top: 44px; } /* room for the macOS traffic lights */
 /* Logo drawn as a mask so it takes the theme's text color */
 .brand {
   height: 34px; aspect-ratio: 2181.683 / 792.586;

@@ -1,13 +1,21 @@
-// PDF compression with the bundled Ghostscript. Plain Node module used by main.js.
+// PDF compression with Ghostscript. Plain Node module used by main.js.
+// Windows: the copy bundled with the app. macOS / Linux: the one installed on the system
+// (apps opened from the Dock or a launcher don't get the shell's PATH, so known locations are checked).
 'use strict';
 const { spawn } = require('child_process');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
 
+const SYSTEM_GS = ['/opt/homebrew/bin/gs', '/usr/local/bin/gs', '/usr/bin/gs', '/snap/bin/gs'];
+
 let GS = null;
 function setGhostscriptDir(dir) {
-  GS = path.join(dir, 'bin', 'gswin64c.exe');
+  if (process.platform === 'win32') {
+    GS = path.join(dir, 'bin', 'gswin64c.exe');
+    return;
+  }
+  GS = [path.join(dir, 'bin', 'gs'), ...SYSTEM_GS].find((p) => fs.existsSync(p)) || null;
 }
 function gsAvailable() {
   return !!GS && fs.existsSync(GS);

@@ -5,6 +5,9 @@
   const api = window.api || null;
   const $ = (sel) => document.querySelector(sel);
   const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+  const PLATFORM = (api && api.platform) || 'win32';
+  const MAC = PLATFORM === 'darwin';
+  const modKey = (e) => (MAC ? e.metaKey : e.ctrlKey); // Cmd on macOS, Ctrl elsewhere
 
   const DEFAULTS = {
     contentMode: 'link',
@@ -300,7 +303,7 @@
       if (b) applyFormat(b.dataset.fmt);
     });
     $('#textInput').addEventListener('keydown', (e) => {
-      if (!e.ctrlKey || e.shiftKey || e.altKey) return;
+      if (!modKey(e) || e.shiftKey || e.altKey) return;
       const k = e.key.toLowerCase();
       if (k === 'b') { e.preventDefault(); applyFormat('bold'); }
       else if (k === 'i') { e.preventDefault(); applyFormat('italic'); }
@@ -904,7 +907,7 @@
 
   function setupKeys() {
     window.addEventListener('keydown', (e) => {
-      if (!e.ctrlKey) return;
+      if (!modKey(e)) return;
       const k = e.key.toLowerCase();
       const typing = /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName) && document.activeElement.type !== 'range';
       if (k === 'o') {
@@ -1030,7 +1033,12 @@
 
     const st = $('#pdfStatus');
     const doneCount = pdfItems.filter((i) => ['done', 'skipped', 'error', 'cancelled'].includes(i.status)).length;
-    if (!gsOk) { st.className = 'status bad'; st.querySelector('span').textContent = 'Ghostscript not found'; }
+    st.title = '';
+    if (!gsOk) {
+      st.className = 'status bad'; st.querySelector('span').textContent = 'Ghostscript not found';
+      if (PLATFORM === 'darwin') st.title = 'Install it with Homebrew: brew install ghostscript, then restart QRaft';
+      else if (PLATFORM === 'linux') st.title = 'Install it with your package manager, e.g. sudo apt install ghostscript, then restart QRaft';
+    }
     else if (pdfRunning) { st.className = 'status busy'; st.querySelector('span').textContent = `Working ${Math.min(doneCount + 1, pdfItems.length)}/${pdfItems.length}`; }
     else if (kept.length) { st.className = 'status ok'; st.querySelector('span').textContent = 'Done'; }
     else { st.className = 'status'; st.querySelector('span').textContent = 'Ready'; }
@@ -1288,7 +1296,18 @@
   let markReady;
   const ready = new Promise((r) => (markReady = r));
 
+  // macOS: show ⌘ instead of Ctrl+ in tooltips and hints
+  function macShortcutLabels() {
+    $$('[title*="Ctrl+"]').forEach((el) => { el.title = el.title.replace(/Ctrl\+/g, '⌘'); });
+    const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+      if (n.nodeValue.includes('Ctrl+')) n.nodeValue = n.nodeValue.replace(/Ctrl\+/g, '⌘');
+    }
+  }
+
   async function init() {
+    document.body.classList.add('platform-' + PLATFORM);
+    if (MAC) macShortcutLabels();
     bindControls();
     setupFormatting();
     setupDrops();

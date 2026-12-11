@@ -48,6 +48,12 @@ const overlayColors = () => (nativeTheme.shouldUseDarkColors
 const titleBar = () => (isMac
   ? { titleBarStyle: 'hiddenInset', trafficLightPosition: { x: 18, y: 18 } }
   : { titleBarStyle: 'hidden', titleBarOverlay: { ...overlayColors(), height: 52 } });
+// See-through sidebar: Mica on Windows 11, vibrancy on macOS. Linux has neither, so the page paints it solid.
+const backdrop = () => {
+  if (process.platform === 'win32') return { backgroundMaterial: 'mica', backgroundColor: '#00000000' };
+  if (isMac) return { vibrancy: 'sidebar', visualEffectState: 'followWindow', backgroundColor: '#00000000' };
+  return { backgroundColor: overlayColors().color };
+};
 
 function createWindow() {
   win = new BrowserWindow({
@@ -58,8 +64,7 @@ function createWindow() {
     show: false,
     title: 'QRaft',
     ...titleBar(),
-    backgroundMaterial: 'mica',       // Windows 11 blur behind the sidebar
-    backgroundColor: '#00000000',
+    ...backdrop(),
     icon: path.join(__dirname, 'build', 'icon.png'),
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),

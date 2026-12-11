@@ -9,10 +9,14 @@
     "vendor": "node scripts/vendor.js",
     "icon": "electron scripts/make-icon.js",
     "selftest": "electron . --selftest=selftest.png",
-    "dist": "electron-builder --win"
+    "dist": "electron-builder --win",
+    "dist:win": "electron-builder --win",
+    "dist:mac": "electron-builder --mac",
+    "dist:linux": "electron-builder --linux"
   },
   "keywords": [],
   "author": "Fayfaizal",
+  "homepage": "https://github.com/Fayfaizal/QRraft",
   "license": "MIT",
   "type": "commonjs",
   "devDependencies": {
@@ -26,11 +30,27 @@
     "productName": "QRaft",
     "directories": { "output": "dist" },
     "files": ["main.js", "preload.js", "pdf-compress.js", "link-preview.js", "src/**/*", "build/icon.png", "package.json"],
-    "extraResources": [{ "from": "gs", "to": "gs" }],
     "win": {
       "target": ["portable"],
-      "icon": "build/icon.png"
+      "icon": "build/icon.png",
+      "extraResources": [{ "from": "gs", "to": "gs" }]
     },
-    "portable": { "artifactName": "QRaft-Portable-${version}.${ext}" }
+    "portable": { "artifactName": "QRaft-Portable-${version}.${ext}" },
+    "mac": {
+      "target": [{ "target": "dmg", "arch": ["arm64", "x64"] }],
+      "icon": "build/icon.png",
+      "category": "public.app-category.utilities",
+      "identity": "-",
+      "artifactName": "QRaft-${version}-mac-${arch}.${ext}"
+    },
+    "linux": {
+      "target": [{ "target": "AppImage", "arch": ["x64"] }, { "target": "deb", "arch": ["x64"] }],
+      "icon": "build/icon.png",
+      "category": "Utility",
+      "synopsis": "QR code maker, scanner and PDF compressor",
+      "maintainer": "Fayfaizal <141908408+Fayfaizal@users.noreply.github.com>",
+      "artifactName": "QRaft-${version}-linux-${arch}.${ext}"
+    },
+    "deb": { "recommends": ["ghostscript"] }
   }
 }
