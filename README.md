@@ -49,7 +49,7 @@ QRaft is free to use. The code is open source under the MIT license.
 
 ## Install
 
-Download the file for your system from the [Releases](https://github.com/Fayfaizal/QRraft/releases) page.
+Download the file for your system from the [Releases](https://github.com/Fayfaizal/QRaft/releases) page.
 
 | System | File |
 |---|---|
@@ -134,8 +134,8 @@ On macOS use **⌘** instead of **Ctrl**.
 You need [Node.js](https://nodejs.org/) (LTS) and Git.
 
 ```bash
-git clone https://github.com/Fayfaizal/QRraft.git
-cd QRraft
+git clone https://github.com/Fayfaizal/QRaft.git
+cd QRaft
 npm install
 npm run vendor   # copies qrcode-generator and jsQR into src/vendor
 npm start
