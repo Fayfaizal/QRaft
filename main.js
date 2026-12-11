@@ -39,6 +39,16 @@ app.on('web-contents-created', (_e, contents) => {
   contents.on('will-redirect', (e, url) => { if (!webUrl(url)) e.preventDefault(); });
 });
 
+// Native window buttons: traffic lights on macOS, the system caption buttons elsewhere.
+// The overlay matches the toolbar background so the buttons sit flush on it.
+const isMac = process.platform === 'darwin';
+const overlayColors = () => (nativeTheme.shouldUseDarkColors
+  ? { color: '#101012', symbolColor: '#f5f5f7' }
+  : { color: '#ffffff', symbolColor: '#1d1d1f' });
+const titleBar = () => (isMac
+  ? { titleBarStyle: 'hiddenInset', trafficLightPosition: { x: 18, y: 18 } }
+  : { titleBarStyle: 'hidden', titleBarOverlay: { ...overlayColors(), height: 52 } });
+
 function createWindow() {
   win = new BrowserWindow({
     width: 1400,
@@ -47,7 +57,7 @@ function createWindow() {
     minHeight: 640,
     show: false,
     title: 'QRaft',
-    titleBarStyle: 'hidden',          // no Windows title bar; the window buttons are drawn by the page
+    ...titleBar(),
     backgroundMaterial: 'mica',       // Windows 11 blur behind the sidebar
     backgroundColor: '#00000000',
     icon: path.join(__dirname, 'build', 'icon.png'),
@@ -82,10 +92,11 @@ function createWindow() {
     if (!ok) e.preventDefault();
   });
 
-  const sendState = () => {
-    if (!win.isDestroyed()) win.webContents.send('win:state', { maximized: win.isMaximized(), focused: win.isFocused() });
-  };
-  ['maximize', 'unmaximize', 'focus', 'blur'].forEach((e) => win.on(e, sendState));
+  if (!isMac) {
+    const recolor = () => { if (!win.isDestroyed()) win.setTitleBarOverlay(overlayColors()); };
+    nativeTheme.on('updated', recolor);
+    win.once('closed', () => nativeTheme.off('updated', recolor));
+  }
 
   if (selftestOut) {
     win.webContents.once('did-finish-load', async () => {
@@ -119,6 +130,8 @@ function createWindow() {
 }
 
 // ---------- IPC ----------
+ipcMain.handle('app:version', () => app.getVersion());
+
 ipcMain.handle('settings:load', () => {
   if (selftestOut) return null; // the self-test never reads or touches the user's settings
   try {
@@ -233,13 +246,6 @@ ipcMain.handle('pdf:compress', async (e, { id, file, opts }) => {
 ipcMain.on('pdf:cancel', (_e, id) => {
   const ac = jobs.get(id);
   if (ac) ac.abort();
-});
-
-ipcMain.on('win:ctl', (_e, action) => {
-  if (!win) return;
-  if (action === 'close') win.close();
-  else if (action === 'min') win.minimize();
-  else if (action === 'max') (win.isMaximized() ? win.unmaximize() : win.maximize());
 });
 
 app.whenReady().then(() => {

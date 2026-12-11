@@ -1,6 +1,7 @@
 const { contextBridge, ipcRenderer, webUtils } = require('electron');
 
 contextBridge.exposeInMainWorld('api', {
+  appVersion: () => ipcRenderer.invoke('app:version'),
   loadSettings: () => ipcRenderer.invoke('settings:load'),
   saveSettings: (obj) => ipcRenderer.invoke('settings:save', obj),
   saveFile: (opts) => ipcRenderer.invoke('file:save', opts),
@@ -11,8 +12,6 @@ contextBridge.exposeInMainWorld('api', {
   setTheme: (t) => ipcRenderer.send('theme:set', t),
   linkPreview: (url) => ipcRenderer.invoke('link:preview', url),
   openExternal: (url) => ipcRenderer.invoke('link:open', url),
-  win: (action) => ipcRenderer.send('win:ctl', action),
-  onWinState: (cb) => ipcRenderer.on('win:state', (_e, s) => cb(s)),
 
   // PDF
   pathForFile: (file) => webUtils.getPathForFile(file),

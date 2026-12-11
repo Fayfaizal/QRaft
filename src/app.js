@@ -229,7 +229,6 @@
     // tabs
     $$('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.value === state.tab));
     $$('[data-tab]').forEach((e) => (e.hidden = e.dataset.tab !== state.tab));
-    $('#subtitle').textContent = state.tab === 'pdf' ? 'Compress PDF' : 'QR generator';
     $('#window').classList.toggle('panel-open', state.panelOpen && state.tab === 'qr');
     $('#panelBtn').classList.toggle('on', state.panelOpen);
     $$('#panelTabs button').forEach((b) => b.classList.toggle('on', b.dataset.value === state.panelTab));
@@ -903,15 +902,6 @@
     });
   }
 
-  // ---------------- window ----------------
-  function setupWindow() {
-    if (!api) { $('#lights').style.visibility = 'hidden'; return; }
-    $$('[data-win]').forEach((b) => b.addEventListener('click', () => api.win(b.dataset.win)));
-    $('.sidebar .titlebar').addEventListener('dblclick', (e) => { if (!e.target.closest('.lights')) api.win('max'); });
-    $('.toolbar').addEventListener('dblclick', (e) => { if (!e.target.closest('.actions, .tabs')) api.win('max'); });
-    api.onWinState((s) => document.body.classList.toggle('blurred', !s.focused));
-  }
-
   function setupKeys() {
     window.addEventListener('keydown', (e) => {
       if (!e.ctrlKey) return;
@@ -1303,7 +1293,6 @@
     setupFormatting();
     setupDrops();
     setupScan();
-    setupWindow();
     setupKeys();
     setupPdf();
     $('#pngBtn').addEventListener('click', exportPNG);
@@ -1325,6 +1314,8 @@
       else state.contentMode = 'text';
     }
     if (api) api.setTheme(state.theme);
+    // logo tooltip shows the version from package.json
+    if (api) api.appVersion().then((v) => { $('.brand').title = `Created by Fayfaizal · v${v}`; }).catch(() => {});
     syncControls();
     render();
     markReady();
